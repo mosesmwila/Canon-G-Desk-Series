@@ -20,10 +20,11 @@ func main() {
 	enhanceApp := NewEnhanceApp()
 	documentsApp := NewDocumentsApp()
 	printerApp := NewPrinterApp()
+	settingsApp := NewSettingsApp()
 
 	app := application.New(application.Options{
-		Name:        "Canon G-Desk",
-		Description: "Native macOS scanning and document workstation for Canon G-Series",
+		Name:        "Canon G-Series Desk",
+		Description: "A native macOS desktop utility for scanning, enhancing, organizing, and printing documents with Canon PIXMA G-Series printers using SANE and CUPS.",
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
 			application.NewService(scannerApp),
@@ -31,6 +32,7 @@ func main() {
 			application.NewService(enhanceApp),
 			application.NewService(documentsApp),
 			application.NewService(printerApp),
+			application.NewService(settingsApp),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -43,7 +45,7 @@ func main() {
 	scannerApp.setApp(app)
 
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:     "Canon G-Desk",
+		Title:     "Canon G-Series Desk",
 		Width:     1120,
 		Height:    740,
 		MinWidth:  900,
@@ -59,6 +61,7 @@ func main() {
 
 	pdfApp.setAppAndWindow(app, win)
 	printerApp.setAppAndWindow(app, win)
+	settingsApp.setAppAndWindow(app, win)
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)

@@ -40,6 +40,7 @@ interface PdfToolsViewProps {
   activeSessionId: string;
   activeSessionPages: ScannedPage[];
   enhancedPaths: Record<string, string>;
+  defaultCompression?: CompressionOption;
   onGoToScan: () => void;
 }
 
@@ -96,6 +97,7 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
   activeSessionId,
   activeSessionPages,
   enhancedPaths,
+  defaultCompression = "email",
   onGoToScan,
 }) => {
   const [tab, setTab] = useState<ToolTab>("export");
@@ -114,7 +116,8 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
 
   // Export settings
   const [pageSize, setPageSize] = useState<PageSizeOption>("A4");
-  const [compression, setCompression] = useState<CompressionOption>("email");
+  const [compression, setCompression] =
+    useState<CompressionOption>(defaultCompression);
   const [useEnhanced, setUseEnhanced] = useState<boolean>(true);
   const [estimatedBytes, setEstimatedBytes] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);

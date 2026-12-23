@@ -6,12 +6,12 @@
 name: "canongdesk"
 arch: ${GOARCH}
 platform: "linux"
-version: "0.1.0"
+version: "0.2.0"
 section: "default"
 priority: "extra"
 maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
-description: "A CanonGDesk application"
-vendor: "My Company"
+description: "A native macOS desktop utility for scanning, enhancing, organizing, and printing documents with Canon PIXMA G-Series printers using SANE and CUPS."
+vendor: "Zykar Solutions"
 homepage: "https://wails.io"
 license: "MIT"
 release: "1"

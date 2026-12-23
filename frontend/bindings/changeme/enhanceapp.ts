@@ -19,6 +19,14 @@ import * as enhancement$0 from "./internal/enhancement/models.js";
 import * as $models from "./models.js";
 
 /**
+ * EnhanceAllPages applies the given preset and adjustments to every page in a session,
+ * writing enhanced outputs to `<sessionDir>/enhanced/` while keeping all lossless originals untouched.
+ */
+export function EnhanceAllPages(sourcePaths: string[] | null, preset: string, brightness: number, contrast: number, rotation: number): $CancellablePromise<($models.EnhancePreviewResult | null)[] | null> {
+    return $Call.ByID(161179150, sourcePaths, preset, brightness, contrast, rotation);
+}
+
+/**
  * EnhancePage saves the full-resolution enhanced PNG into `<sessionDir>/enhanced/` (leaving the original untouched)
  * and returns preview data URLs for both original and enhanced images.
  */

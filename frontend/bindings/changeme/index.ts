@@ -7,13 +7,15 @@ import * as GreetService from "./greetservice.js";
 import * as PdfApp from "./pdfapp.js";
 import * as PrinterApp from "./printerapp.js";
 import * as ScannerApp from "./scannerapp.js";
+import * as SettingsApp from "./settingsapp.js";
 export {
     DocumentsApp,
     EnhanceApp,
     GreetService,
     PdfApp,
     PrinterApp,
-    ScannerApp
+    ScannerApp,
+    SettingsApp
 };
 
 export type {

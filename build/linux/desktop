@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
-Name=My Product
-Comment=A CanonGDesk application
+Name=Canon G-Series Desk
+Comment=A native macOS desktop utility for scanning, enhancing, organizing, and printing documents with Canon PIXMA G-Series printers using SANE and CUPS.
 # The Exec line includes %u to pass the URL to the application
 Exec=/usr/local/bin/canongdesk %u
 Terminal=false

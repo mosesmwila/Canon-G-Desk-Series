@@ -1,11 +1,13 @@
-import { useState, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Sidebar, type NavSection } from "./components/Sidebar";
 import { HomeView } from "./components/HomeView";
 import { ScanView, type ScannedPage } from "./components/ScanView";
 import { DocumentsView } from "./components/DocumentsView";
 import { PdfToolsView } from "./components/PdfToolsView";
 import { PrintView } from "./components/PrintView";
-import { PlaceholderView } from "./components/PlaceholderView";
+import { SettingsView } from "./components/SettingsView";
+import { SettingsApp } from "../bindings/changeme";
+import type { Settings } from "../bindings/changeme/internal/settings";
 
 function App() {
   const [activeSection, setActiveSection] = useState<NavSection>("home");
@@ -13,11 +15,21 @@ function App() {
     "library"
   );
   const [pendingPrintFile, setPendingPrintFile] = useState<string>("");
+  const [appSettings, setAppSettings] = useState<Settings | null>(null);
 
   const [sessionId, setSessionId] = useState<string>("");
   const [scannedPages, setScannedPages] = useState<ScannedPage[]>([]);
   // Maps originalPath -> enhancedPath (inside session's enhanced/ subfolder)
   const [enhancedPaths, setEnhancedPaths] = useState<Record<string, string>>({});
+
+  // Load persisted user settings on mount
+  useEffect(() => {
+    SettingsApp.GetSettings()
+      .then((cfg) => {
+        if (cfg) setAppSettings(cfg);
+      })
+      .catch(console.error);
+  }, []);
 
   const handleAddPage = useCallback((page: ScannedPage) => {
     setSessionId((prev) => prev || page.sessionId);
@@ -81,8 +93,11 @@ function App() {
           <ScanView
             sessionId={sessionId}
             pages={scannedPages}
+            enhancedPaths={enhancedPaths}
+            appSettings={appSettings}
             onAddPage={handleAddPage}
             onFinishSession={handleFinishSession}
+            onEnhancedSaved={handleEnhancedSaved}
             onEnhanceSession={() => {
               setDocumentsSubTab("enhance");
               setActiveSection("documents");
@@ -109,6 +124,12 @@ function App() {
             activeSessionId={sessionId}
             activeSessionPages={scannedPages}
             enhancedPaths={enhancedPaths}
+            defaultCompression={
+              (appSettings?.defaultCompression as
+                | "email"
+                | "balanced"
+                | "archival") || "email"
+            }
             onGoToScan={() => setActiveSection("scan")}
           />
         )}
@@ -121,10 +142,9 @@ function App() {
         )}
 
         {activeSection === "settings" && (
-          <PlaceholderView
-            section="settings"
-            title="Settings"
-            subtitle="Configure default scan output folders, naming templates, and hardware preferences."
+          <SettingsView
+            settings={appSettings}
+            onSettingsUpdated={setAppSettings}
           />
         )}
       </main>

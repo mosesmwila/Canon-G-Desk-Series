@@ -462,6 +462,43 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
     }
   };
 
+  const handleSaveAllPages = async () => {
+    if (pages.length === 0 || isSaving) return;
+    setIsSaving(true);
+    setErrorMsg(null);
+    setStatusMessage(null);
+    try {
+      const results = await EnhanceApp.EnhanceAllPages(
+        pages.map((p) => p.originalPath),
+        activeSettings.preset,
+        activeSettings.brightness,
+        activeSettings.contrast,
+        activeSettings.rotation
+      );
+      for (const res of results ?? []) {
+        if (res) {
+          onEnhancedSaved(
+            res.originalPath,
+            res.hasEnhancedFile ? res.enhancedPath : null
+          );
+          if (activePage && res.originalPath === activePage.originalPath) {
+            setOrigPreviewUrl(res.originalDataUrl);
+            setEnhPreviewUrl(res.enhancedDataUrl);
+          }
+        }
+      }
+      setStatusMessage(
+        `Applied to all ${pages.length} ${
+          pages.length === 1 ? "page" : "pages"
+        } (originals untouched)`
+      );
+    } catch (err: any) {
+      setErrorMsg(err?.message || String(err) || "Failed to enhance all pages.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleRevert = async () => {
     if (!activePage || isSaving) return;
     setIsSaving(true);
@@ -1123,10 +1160,22 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                     ) : (
                       <>
                         <Sparkles className="w-4 h-4" />
-                        Apply &amp; Save Enhancement
+                        Apply &amp; Save Page
                       </>
                     )}
                   </button>
+
+                  {pages.length > 1 && (
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={handleSaveAllPages}
+                      className="w-full py-2 px-4 rounded-xl bg-[#007AFF]/10 hover:bg-[#007AFF]/15 text-[#0066D6] disabled:opacity-50 text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                      Apply to All Pages ({pages.length})
+                    </button>
+                  )}
 
                   <button
                     type="button"

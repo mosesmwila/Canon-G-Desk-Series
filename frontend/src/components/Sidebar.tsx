@@ -40,12 +40,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside className="w-56 shrink-0 h-full bg-[#ececf0]/85 backdrop-blur-2xl border-r border-black/[0.08] flex flex-col">
       {/* Top draggable titlebar area with clearance for macOS traffic lights */}
       <div className="wails-drag pt-10 pb-3 px-4 flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#007AFF] to-[#0051D5] flex items-center justify-center shadow-xs shrink-0">
-          <ScanLine className="w-4 h-4 text-white" />
-        </div>
+        <img
+          src="/appicon.png"
+          alt="Canon G-Series Desk"
+          className="w-7 h-7 rounded-lg shadow-xs shrink-0"
+        />
         <div className="min-w-0">
           <div className="text-[13px] font-semibold tracking-tight text-zinc-900 leading-tight truncate">
-            Canon G-Desk
+            Canon G-Series Desk
           </div>
           <div className="text-[10px] font-medium text-zinc-500 leading-tight">
             macOS Workstation

@@ -159,3 +159,26 @@ func (e *EnhanceApp) RevertPage(originalPath string) error {
 	}
 	return e.svc.RevertPage(cleanPath)
 }
+
+// EnhanceAllPages applies the given preset and adjustments to every page in a session,
+// writing enhanced outputs to `<sessionDir>/enhanced/` while keeping all lossless originals untouched.
+func (e *EnhanceApp) EnhanceAllPages(sourcePaths []string, preset string, brightness, contrast float64, rotation int) ([]*EnhancePreviewResult, error) {
+	if len(sourcePaths) == 0 {
+		return []*EnhancePreviewResult{}, nil
+	}
+	results := make([]*EnhancePreviewResult, 0, len(sourcePaths))
+	for _, p := range sourcePaths {
+		res, err := e.EnhancePage(enhancement.EnhanceOptions{
+			SourcePath: p,
+			Preset:     preset,
+			Brightness: brightness,
+			Contrast:   contrast,
+			Rotation:   rotation,
+		})
+		if err != nil {
+			return nil, err
+		}
+		results = append(results, res)
+	}
+	return results, nil
+}
