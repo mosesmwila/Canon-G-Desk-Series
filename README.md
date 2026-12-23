@@ -49,19 +49,17 @@ Canon PIXMA G2410 / G2010 Series USB printers lack modern official macOS scannin
 
 ## Screenshots
 
-Drop screenshots into [`docs/screenshots/`](docs/screenshots/) to showcase each screen:
-
 | Home & Live Status | Scan (Single & Multi-Page) |
 | :---: | :---: |
-| ![Home Screen](docs/screenshots/home.png) | ![Scan Screen](docs/screenshots/scan.png) |
+| ![Home & Live Status](docs/screenshots/Home%20%26%20Live%20Status.png) | ![Scan — Single & Multi-Page](docs/screenshots/Scan%20%28Single%20%26%20Multi-Page.png) |
 
 | Document Enhancement (Before / After) | PDF Tools & Smart Compression |
 | :---: | :---: |
-| ![Document Enhancement](docs/screenshots/enhance.png) | ![PDF Tools](docs/screenshots/pdf-tools.png) |
+| ![Document Enhancement — Before and After](docs/screenshots/Document%20Enhancement%20%28Before%20%3A%20After%29.png.jpeg) | ![PDF Tools & Smart Compression](docs/screenshots/PDF%20Tools%20%26%20Smart%20Compression.png) |
 
 | Local Documents Workspace | Print & CUPS Queue |
 | :---: | :---: |
-| ![Documents Workspace](docs/screenshots/documents.png) | ![Print Screen](docs/screenshots/print.png) |
+| ![Local Documents Workspace](docs/screenshots/Local%20Documents%20Workspace.png) | ![Print & CUPS Queue](docs/screenshots/Print%20%26%20CUPS%20Queue.png) |
 
 ---
 
