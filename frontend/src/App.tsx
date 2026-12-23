@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Sidebar, type NavSection } from "./components/Sidebar";
 import { HomeView } from "./components/HomeView";
 import { ScanView, type ScannedPage } from "./components/ScanView";
+import { PdfToolsView } from "./components/PdfToolsView";
 import { PlaceholderView } from "./components/PlaceholderView";
 
 function App() {
@@ -46,6 +47,7 @@ function App() {
             pages={scannedPages}
             onAddPage={handleAddPage}
             onFinishSession={handleFinishSession}
+            onExportSession={() => setActiveSection("pdf-tools")}
           />
         )}
 
@@ -58,10 +60,10 @@ function App() {
         )}
 
         {activeSection === "pdf-tools" && (
-          <PlaceholderView
-            section="pdf-tools"
-            title="PDF Tools"
-            subtitle="Combine multi-page flatbed scans into clean PDFs, reorder pages, and optimize file size. Coming in the next phase."
+          <PdfToolsView
+            activeSessionId={sessionId}
+            activeSessionPages={scannedPages}
+            onGoToScan={() => setActiveSection("scan")}
           />
         )}
 

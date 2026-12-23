@@ -38,9 +38,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
     {
       id: "pdf-tools",
       title: "PDF Tools",
-      description: "Merge scanned pages into searchable, compact PDF files.",
+      description:
+        "Reorder, rotate, and export scanned pages into email-friendly compressed PDFs or merge existing PDFs.",
       icon: FileStack,
       accent: "bg-purple-500/10 text-purple-600",
+      ready: true,
     },
     {
       id: "print",

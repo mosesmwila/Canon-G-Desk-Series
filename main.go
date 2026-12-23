@@ -16,6 +16,7 @@ func init() {
 
 func main() {
 	scannerApp := NewScannerApp()
+	pdfApp := NewPdfApp()
 
 	app := application.New(application.Options{
 		Name:        "Canon G-Desk",
@@ -23,6 +24,7 @@ func main() {
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
 			application.NewService(scannerApp),
+			application.NewService(pdfApp),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -34,7 +36,7 @@ func main() {
 
 	scannerApp.setApp(app)
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:     "Canon G-Desk",
 		Width:     1120,
 		Height:    740,
@@ -48,6 +50,8 @@ func main() {
 		BackgroundColour: application.NewRGB(245, 245, 247),
 		URL:              "/",
 	})
+
+	pdfApp.setAppAndWindow(app, win)
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)

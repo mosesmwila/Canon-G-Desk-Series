@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   AlertCircle,
   FileImage,
+  FileStack,
   Loader2,
   Layers,
 } from "lucide-react";
@@ -68,6 +69,7 @@ interface ScanViewProps {
   pages: ScannedPage[];
   onAddPage: (page: ScannedPage) => void;
   onFinishSession: () => { sessionId: string; pageCount: number };
+  onExportSession: () => void;
 }
 
 export const ScanView: React.FC<ScanViewProps> = ({
@@ -75,6 +77,7 @@ export const ScanView: React.FC<ScanViewProps> = ({
   pages,
   onAddPage,
   onFinishSession,
+  onExportSession,
 }) => {
   const [devices, setDevices] = useState<Device[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
@@ -244,14 +247,25 @@ export const ScanView: React.FC<ScanViewProps> = ({
 
         <div className="wails-nodrag flex items-center gap-2 shrink-0">
           {pages.length > 0 && (
-            <button
-              type="button"
-              disabled={isScanning}
-              onClick={handleFinishSession}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-black/[0.1] text-[12px] font-medium text-zinc-700 shadow-2xs transition-colors disabled:opacity-50"
-            >
-              Finish Session
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={isScanning}
+                onClick={onExportSession}
+                className="px-3 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white text-[12px] font-medium shadow-2xs transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              >
+                <FileStack className="w-3.5 h-3.5" />
+                Export PDF
+              </button>
+              <button
+                type="button"
+                disabled={isScanning}
+                onClick={handleFinishSession}
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-black/[0.1] text-[12px] font-medium text-zinc-700 shadow-2xs transition-colors disabled:opacity-50"
+              >
+                Finish Session
+              </button>
+            </>
           )}
         </div>
       </header>
