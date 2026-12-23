@@ -63,7 +63,10 @@ Canon PIXMA G2410 / G2010 Series USB printers lack modern official macOS scannin
 - **Node.js & npm** (for the React + Vite frontend)
 - **Wails v3 CLI** (`v3.1.0+`)
 
-> **Hardware Setup Guide:** See [`docs/CANON-G2410-MACOS-SETUP.md`](docs/CANON-G2410-MACOS-SETUP.md) for step-by-step SANE scanning verification and read-only CUPS printing notes for the Canon PIXMA G2410 / G2010 Series.
+> **Documentation:**
+> - [`docs/CANON-G2410-MACOS-SETUP.md`](docs/CANON-G2410-MACOS-SETUP.md) — Step-by-step SANE scanning setup and read-only CUPS verification for the Canon PIXMA G2410 / G2010 Series.
+> - [`docs/RECOVERY-GUIDE.md`](docs/RECOVERY-GUIDE.md) — Technical recovery guide for the Gutenprint 5.3.3 + `ippeveprinter` (`G2010IPP`, port `8632`) macOS printing bridge and update recovery checklist.
+> - [`docs/ROADMAP.md`](docs/ROADMAP.md) — Completed milestones (`v0.2.0`) and future roadmap.
 
 ---
 
