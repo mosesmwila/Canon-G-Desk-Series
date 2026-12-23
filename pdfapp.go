@@ -71,7 +71,8 @@ func (p *PdfApp) SavePDFDialog(defaultFilename string) (string, error) {
 	}
 
 	home, _ := os.UserHomeDir()
-	defaultDir := filepath.Join(home, "Documents")
+	defaultDir := filepath.Join(home, "Pictures", "CanonGSeriesDesk", "exports")
+	_ = os.MkdirAll(defaultDir, 0o755)
 
 	dialog := app.Dialog.SaveFile().
 		SetMessage("Choose where to save your PDF").
@@ -100,7 +101,8 @@ func (p *PdfApp) OpenPDFsDialog() ([]string, error) {
 	}
 
 	home, _ := os.UserHomeDir()
-	defaultDir := filepath.Join(home, "Documents")
+	defaultDir := filepath.Join(home, "Pictures", "CanonGSeriesDesk", "exports")
+	_ = os.MkdirAll(defaultDir, 0o755)
 
 	dialog := app.Dialog.OpenFile().
 		SetTitle("Select PDFs to Merge").

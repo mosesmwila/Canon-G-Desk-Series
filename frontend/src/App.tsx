@@ -4,10 +4,16 @@ import { HomeView } from "./components/HomeView";
 import { ScanView, type ScannedPage } from "./components/ScanView";
 import { DocumentsView } from "./components/DocumentsView";
 import { PdfToolsView } from "./components/PdfToolsView";
+import { PrintView } from "./components/PrintView";
 import { PlaceholderView } from "./components/PlaceholderView";
 
 function App() {
-  const [activeSection, setActiveSection] = useState<NavSection>("scan");
+  const [activeSection, setActiveSection] = useState<NavSection>("home");
+  const [documentsSubTab, setDocumentsSubTab] = useState<"library" | "enhance">(
+    "library"
+  );
+  const [pendingPrintFile, setPendingPrintFile] = useState<string>("");
+
   const [sessionId, setSessionId] = useState<string>("");
   const [scannedPages, setScannedPages] = useState<ScannedPage[]>([]);
   // Maps originalPath -> enhancedPath (inside session's enhanced/ subfolder)
@@ -43,18 +49,30 @@ function App() {
     []
   );
 
+  const handleSidebarSelect = useCallback((section: NavSection) => {
+    if (section === "documents") {
+      setDocumentsSubTab("library");
+    }
+    setActiveSection(section);
+  }, []);
+
+  const handlePrintFile = useCallback((filePath: string) => {
+    setPendingPrintFile(filePath);
+    setActiveSection("print");
+  }, []);
+
   return (
     <div className="h-screen w-screen flex overflow-hidden bg-[#f5f5f7] text-zinc-900">
       <Sidebar
         active={activeSection}
-        onSelect={setActiveSection}
+        onSelect={handleSidebarSelect}
         sessionPageCount={scannedPages.length}
       />
 
       <main className="flex-1 min-w-0 h-full overflow-hidden">
         {activeSection === "home" && (
           <HomeView
-            onNavigate={setActiveSection}
+            onNavigate={handleSidebarSelect}
             sessionPageCount={scannedPages.length}
           />
         )}
@@ -65,7 +83,10 @@ function App() {
             pages={scannedPages}
             onAddPage={handleAddPage}
             onFinishSession={handleFinishSession}
-            onEnhanceSession={() => setActiveSection("documents")}
+            onEnhanceSession={() => {
+              setDocumentsSubTab("enhance");
+              setActiveSection("documents");
+            }}
             onExportSession={() => setActiveSection("pdf-tools")}
           />
         )}
@@ -75,9 +96,11 @@ function App() {
             activeSessionId={sessionId}
             activeSessionPages={scannedPages}
             enhancedPaths={enhancedPaths}
+            initialSubTab={documentsSubTab}
             onEnhancedSaved={handleEnhancedSaved}
             onGoToScan={() => setActiveSection("scan")}
             onGoToPdfTools={() => setActiveSection("pdf-tools")}
+            onPrintFile={handlePrintFile}
           />
         )}
 
@@ -91,10 +114,9 @@ function App() {
         )}
 
         {activeSection === "print" && (
-          <PlaceholderView
-            section="print"
-            title="Print"
-            subtitle="Print documents directly to your Canon G-Series printer with native macOS options. Coming in the next phase."
+          <PrintView
+            initialFilePath={pendingPrintFile}
+            onClearInitialFile={() => setPendingPrintFile("")}
           />
         )}
 
@@ -102,7 +124,7 @@ function App() {
           <PlaceholderView
             section="settings"
             title="Settings"
-            subtitle="Configure default scan output folders, naming templates, and hardware preferences. Coming in the next phase."
+            subtitle="Configure default scan output folders, naming templates, and hardware preferences."
           />
         )}
       </main>

@@ -18,6 +18,8 @@ func main() {
 	scannerApp := NewScannerApp()
 	pdfApp := NewPdfApp()
 	enhanceApp := NewEnhanceApp()
+	documentsApp := NewDocumentsApp()
+	printerApp := NewPrinterApp()
 
 	app := application.New(application.Options{
 		Name:        "Canon G-Desk",
@@ -27,6 +29,8 @@ func main() {
 			application.NewService(scannerApp),
 			application.NewService(pdfApp),
 			application.NewService(enhanceApp),
+			application.NewService(documentsApp),
+			application.NewService(printerApp),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -54,6 +58,7 @@ func main() {
 	})
 
 	pdfApp.setAppAndWindow(app, win)
+	printerApp.setAppAndWindow(app, win)
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
