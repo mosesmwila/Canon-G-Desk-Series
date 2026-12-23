@@ -35,7 +35,7 @@ scanimage -L
 Example verified output:
 
 ```text
-device `pixma:04A9183A_A65D12' is a CANON Canon PIXMA G2010 Series multi-function peripheral
+device `pixma:04A9183A_<YOUR_SERIAL>' is a CANON Canon PIXMA G2010 Series multi-function peripheral
 ```
 
 Canon G-Series Desk discovers scanners dynamically using:
@@ -48,7 +48,7 @@ scanimage -f "%d|%v|%m%n"
 
 | Capability | Verified Values | Notes |
 | --- | --- | --- |
-| **USB Device ID** | `pixma:04A9183A_A65D12` (serial varies per unit) | Discovered dynamically on launch and refresh |
+| **USB Device ID** | `pixma:04A9183A_<YOUR_SERIAL>` (serial varies per unit) | Discovered dynamically on launch and refresh |
 | **Reported Model** | `CANON Canon PIXMA G2010 Series` | Shared USB family for G2410 / G2010 |
 | **Source** | `Flatbed` only | No ADF on G2410/G2010 |
 | **Color Modes** | `Color`, `Gray`, `Lineart` | Default `Color` |
@@ -59,7 +59,7 @@ scanimage -f "%d|%v|%m%n"
 ### Quick Manual Scan Sanity Check (Optional)
 
 ```bash
-scanimage -d "pixma:04A9183A_A65D12" --format=png --source Flatbed --mode Color --resolution 300 -p -o test-scan.png
+scanimage -d "pixma:04A9183A_<YOUR_SERIAL>" --format=png --source Flatbed --mode Color --resolution 300 -p -o test-scan.png
 ```
 
 ---

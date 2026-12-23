@@ -11,7 +11,7 @@
 - **Wails CLI:** Not found in `PATH` — verify `~/go/bin` or install Wails v3
 
 ## 2. Scanner Capabilities (Verified)
-- **Device ID:** `pixma:04A9183A_A65D12` (to be discovered dynamically via `scanimage -f "%d|%v|%m%n"`)
+- **Device ID:** `pixma:04A9183A_<YOUR_SERIAL>` (to be discovered dynamically via `scanimage -f "%d|%v|%m%n"`)
 - **Reported Model:** `CANON Canon PIXMA G2010 Series`
 - **Resolutions:** `75`, `150`, `300`, `600` DPI (default `75`; `200` DPI unsupported)
 - **Color Modes:** `Color`, `Gray`, `Lineart` (default `Color`)
