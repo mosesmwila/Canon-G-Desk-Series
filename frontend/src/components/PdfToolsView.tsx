@@ -15,6 +15,7 @@ import {
   RotateCcw,
   GripVertical,
   FileText,
+  Sparkles,
 } from "lucide-react";
 import { PdfApp, ScannerApp } from "../../bindings/changeme";
 import type { ExportResult, SessionInfo } from "../../bindings/changeme/models";
@@ -28,14 +29,17 @@ type CompressionOption = "email" | "balanced" | "archival";
 interface EditablePage {
   id: string;
   filePath: string;
+  enhancedPath?: string;
   fileName: string;
   rotation: number; // 0, 90, 180, 270
   previewUrl: string;
+  enhancedPreviewUrl?: string;
 }
 
 interface PdfToolsViewProps {
   activeSessionId: string;
   activeSessionPages: ScannedPage[];
+  enhancedPaths: Record<string, string>;
   onGoToScan: () => void;
 }
 
@@ -91,6 +95,7 @@ function baseName(filePath: string): string {
 export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
   activeSessionId,
   activeSessionPages,
+  enhancedPaths,
   onGoToScan,
 }) => {
   const [tab, setTab] = useState<ToolTab>("export");
@@ -110,6 +115,7 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
   // Export settings
   const [pageSize, setPageSize] = useState<PageSizeOption>("A4");
   const [compression, setCompression] = useState<CompressionOption>("email");
+  const [useEnhanced, setUseEnhanced] = useState<boolean>(true);
   const [estimatedBytes, setEstimatedBytes] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -152,15 +158,29 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
       setLastExport(null);
 
       if (sourceKey === "__active__" && activeSessionPages.length > 0) {
-        setPages(
-          activeSessionPages.map((p, idx) => ({
-            id: `${p.sessionId}-${p.pageNumber}-${idx}`,
-            filePath: p.filePath,
-            fileName: baseName(p.filePath),
-            rotation: 0,
-            previewUrl: p.previewUrl,
-          }))
+        const loaded = await Promise.all(
+          activeSessionPages.map(async (p, idx) => {
+            const enhPath = enhancedPaths[p.filePath];
+            let enhancedPreviewUrl: string | undefined;
+            if (enhPath) {
+              try {
+                enhancedPreviewUrl = await ScannerApp.GetImageDataURL(enhPath);
+              } catch {
+                enhancedPreviewUrl = undefined;
+              }
+            }
+            return {
+              id: `${p.sessionId}-${p.pageNumber}-${idx}`,
+              filePath: p.filePath,
+              enhancedPath: enhPath,
+              fileName: baseName(p.filePath),
+              rotation: 0,
+              previewUrl: p.previewUrl,
+              enhancedPreviewUrl,
+            };
+          })
         );
+        setPages(loaded);
         return;
       }
 
@@ -172,20 +192,32 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
 
       setIsLoadingPages(true);
       try {
+        const diskEnhanced = session.enhancedMap ?? {};
         const loaded = await Promise.all(
           session.pagePaths.map(async (fp, idx) => {
+            const enhPath = enhancedPaths[fp] || diskEnhanced[fp];
             let previewUrl = "";
+            let enhancedPreviewUrl: string | undefined;
             try {
               previewUrl = await ScannerApp.GetImageDataURL(fp);
             } catch {
               previewUrl = "";
             }
+            if (enhPath) {
+              try {
+                enhancedPreviewUrl = await ScannerApp.GetImageDataURL(enhPath);
+              } catch {
+                enhancedPreviewUrl = undefined;
+              }
+            }
             return {
               id: `${session.sessionId}-${idx}-${fp}`,
               filePath: fp,
+              enhancedPath: enhPath,
               fileName: baseName(fp),
               rotation: 0,
               previewUrl,
+              enhancedPreviewUrl,
             };
           })
         );
@@ -194,7 +226,7 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
         setIsLoadingPages(false);
       }
     },
-    [activeSessionPages, savedSessions]
+    [activeSessionPages, savedSessions, enhancedPaths]
   );
 
   useEffect(() => {
@@ -213,7 +245,7 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
     }
     let cancelled = false;
     PdfApp.EstimateExportSize(
-      pages.map((p) => p.filePath),
+      pages.map((p) => (useEnhanced && p.enhancedPath ? p.enhancedPath : p.filePath)),
       compression
     )
       .then((est) => {
@@ -225,7 +257,7 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [pages, compression]);
+  }, [pages, compression, useEnhanced]);
 
   // Page manipulation handlers (purely in-memory; original PNGs remain untouched)
   const movePage = (fromIndex: number, toIndex: number) => {
@@ -269,7 +301,7 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
 
       setIsExporting(true);
       const specs: PageSpec[] = pages.map((p) => ({
-        filePath: p.filePath,
+        filePath: useEnhanced && p.enhancedPath ? p.enhancedPath : p.filePath,
         rotation: p.rotation,
       }));
 
@@ -504,9 +536,20 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
                           </div>
                         )}
 
-                        {page.previewUrl ? (
+                        {useEnhanced && page.enhancedPath && (
+                          <div className="absolute bottom-2 left-2 z-10 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-600/90 text-white text-[9.5px] font-semibold backdrop-blur-xs">
+                            <Sparkles className="w-2.5 h-2.5" />
+                            Enhanced
+                          </div>
+                        )}
+
+                        {(useEnhanced && page.enhancedPreviewUrl) || page.previewUrl ? (
                           <img
-                            src={page.previewUrl}
+                            src={
+                              useEnhanced && page.enhancedPreviewUrl
+                                ? page.enhancedPreviewUrl
+                                : page.previewUrl
+                            }
                             alt={page.fileName}
                             style={{
                               transform: `rotate(${page.rotation}deg)`,
@@ -656,6 +699,22 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({
 
             {/* Size Estimate & Export Result */}
             <div className="mt-auto pt-2 space-y-3">
+              {pages.some((p) => Boolean(p.enhancedPath)) && (
+                <label className="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/80 border border-emerald-200/70 px-3 py-2 cursor-pointer">
+                  <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-emerald-900">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    Use enhanced images (
+                    {pages.filter((p) => Boolean(p.enhancedPath)).length})
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={useEnhanced}
+                    onChange={(e) => setUseEnhanced(e.target.checked)}
+                    className="accent-emerald-600 rounded"
+                  />
+                </label>
+              )}
+
               {estimatedBytes !== null && pages.length > 0 && (
                 <div className="rounded-xl bg-[#f5f5f7] border border-black/[0.06] px-3 py-2.5 flex items-center justify-between">
                   <span className="text-[11.5px] text-zinc-500">

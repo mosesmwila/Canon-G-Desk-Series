@@ -17,6 +17,7 @@ func init() {
 func main() {
 	scannerApp := NewScannerApp()
 	pdfApp := NewPdfApp()
+	enhanceApp := NewEnhanceApp()
 
 	app := application.New(application.Options{
 		Name:        "Canon G-Desk",
@@ -25,6 +26,7 @@ func main() {
 			application.NewService(&GreetService{}),
 			application.NewService(scannerApp),
 			application.NewService(pdfApp),
+			application.NewService(enhanceApp),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

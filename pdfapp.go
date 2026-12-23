@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 
+	"changeme/internal/enhancement"
 	"changeme/internal/pdf"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -23,10 +24,11 @@ type ExportResult struct {
 
 // SessionInfo summarizes a saved flatbed scan session on disk.
 type SessionInfo struct {
-	SessionID  string   `json:"sessionId"`
-	PagePaths  []string `json:"pagePaths"`
-	PageCount  int      `json:"pageCount"`
-	TotalBytes int64    `json:"totalBytes"`
+	SessionID   string            `json:"sessionId"`
+	PagePaths   []string          `json:"pagePaths"`
+	EnhancedMap map[string]string `json:"enhancedMap"` // originalPath -> enhancedPath (when present)
+	PageCount   int               `json:"pageCount"`
+	TotalBytes  int64             `json:"totalBytes"`
 }
 
 // PdfApp wraps internal/pdf.Service and native macOS file dialogs for Wails v3 bindings.
@@ -218,11 +220,19 @@ func (p *PdfApp) ListSessions() ([]SessionInfo, error) {
 			continue
 		}
 		sort.Strings(pagePaths)
+		enhancedMap := make(map[string]string)
+		for _, orig := range pagePaths {
+			enh := enhancement.EnhancedPathFor(orig)
+			if _, statErr := os.Stat(enh); statErr == nil {
+				enhancedMap[orig] = enh
+			}
+		}
 		sessions = append(sessions, SessionInfo{
-			SessionID:  entry.Name(),
-			PagePaths:  pagePaths,
-			PageCount:  len(pagePaths),
-			TotalBytes: totalBytes,
+			SessionID:   entry.Name(),
+			PagePaths:   pagePaths,
+			EnhancedMap: enhancedMap,
+			PageCount:   len(pagePaths),
+			TotalBytes:  totalBytes,
 		})
 	}
 

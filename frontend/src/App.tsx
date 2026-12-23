@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Sidebar, type NavSection } from "./components/Sidebar";
 import { HomeView } from "./components/HomeView";
 import { ScanView, type ScannedPage } from "./components/ScanView";
+import { DocumentsView } from "./components/DocumentsView";
 import { PdfToolsView } from "./components/PdfToolsView";
 import { PlaceholderView } from "./components/PlaceholderView";
 
@@ -9,6 +10,8 @@ function App() {
   const [activeSection, setActiveSection] = useState<NavSection>("scan");
   const [sessionId, setSessionId] = useState<string>("");
   const [scannedPages, setScannedPages] = useState<ScannedPage[]>([]);
+  // Maps originalPath -> enhancedPath (inside session's enhanced/ subfolder)
+  const [enhancedPaths, setEnhancedPaths] = useState<Record<string, string>>({});
 
   const handleAddPage = useCallback((page: ScannedPage) => {
     setSessionId((prev) => prev || page.sessionId);
@@ -24,6 +27,21 @@ function App() {
     setScannedPages([]);
     return summary;
   }, [sessionId, scannedPages.length]);
+
+  const handleEnhancedSaved = useCallback(
+    (originalPath: string, enhancedPath: string | null) => {
+      setEnhancedPaths((prev) => {
+        const next = { ...prev };
+        if (enhancedPath) {
+          next[originalPath] = enhancedPath;
+        } else {
+          delete next[originalPath];
+        }
+        return next;
+      });
+    },
+    []
+  );
 
   return (
     <div className="h-screen w-screen flex overflow-hidden bg-[#f5f5f7] text-zinc-900">
@@ -47,15 +65,19 @@ function App() {
             pages={scannedPages}
             onAddPage={handleAddPage}
             onFinishSession={handleFinishSession}
+            onEnhanceSession={() => setActiveSection("documents")}
             onExportSession={() => setActiveSection("pdf-tools")}
           />
         )}
 
         {activeSection === "documents" && (
-          <PlaceholderView
-            section="documents"
-            title="Documents"
-            subtitle="Browse past scan sessions stored in ~/Pictures/CanonGSeriesDesk/sessions and manage saved files. Coming in the next phase."
+          <DocumentsView
+            activeSessionId={sessionId}
+            activeSessionPages={scannedPages}
+            enhancedPaths={enhancedPaths}
+            onEnhancedSaved={handleEnhancedSaved}
+            onGoToScan={() => setActiveSection("scan")}
+            onGoToPdfTools={() => setActiveSection("pdf-tools")}
           />
         )}
 
@@ -63,6 +85,7 @@ function App() {
           <PdfToolsView
             activeSessionId={sessionId}
             activeSessionPages={scannedPages}
+            enhancedPaths={enhancedPaths}
             onGoToScan={() => setActiveSection("scan")}
           />
         )}

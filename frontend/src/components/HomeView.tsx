@@ -30,10 +30,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
     },
     {
       id: "documents",
-      title: "Documents",
-      description: "Browse saved scan sessions and organize captured pages.",
+      title: "Documents & Enhance",
+      description:
+        "Clean shadows, brighten paper, preserve stamps, and compare Before/After non-destructively.",
       icon: FolderOpen,
       accent: "bg-amber-500/10 text-amber-600",
+      ready: true,
     },
     {
       id: "pdf-tools",

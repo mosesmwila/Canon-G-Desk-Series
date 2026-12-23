@@ -9,6 +9,7 @@ import {
   AlertCircle,
   FileImage,
   FileStack,
+  Sparkles,
   Loader2,
   Layers,
 } from "lucide-react";
@@ -69,6 +70,7 @@ interface ScanViewProps {
   pages: ScannedPage[];
   onAddPage: (page: ScannedPage) => void;
   onFinishSession: () => { sessionId: string; pageCount: number };
+  onEnhanceSession: () => void;
   onExportSession: () => void;
 }
 
@@ -77,6 +79,7 @@ export const ScanView: React.FC<ScanViewProps> = ({
   pages,
   onAddPage,
   onFinishSession,
+  onEnhanceSession,
   onExportSession,
 }) => {
   const [devices, setDevices] = useState<Device[]>([]);
@@ -248,6 +251,15 @@ export const ScanView: React.FC<ScanViewProps> = ({
         <div className="wails-nodrag flex items-center gap-2 shrink-0">
           {pages.length > 0 && (
             <>
+              <button
+                type="button"
+                disabled={isScanning}
+                onClick={onEnhanceSession}
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-black/[0.1] text-[12px] font-medium text-zinc-700 shadow-2xs transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#007AFF]" />
+                Enhance
+              </button>
               <button
                 type="button"
                 disabled={isScanning}
